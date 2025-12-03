@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}角色权限分配{% endblock %}
+
+{% block content %}
+<div class="layui-body">
+    <!-- 角色权限分配页面内容 -->
+    <div class="layui-tab">
+        <ul class="layui-tab-title">
+            <li class="layui-this">角色权限分配</li>
+        </ul>
+        <div class="layui-tab-content">
+            <div class="layui-tab-item layui-show">
+                <div class="layui-card">
+                    <div class="layui-card-header">角色信息</div>
+                    <div class="layui-card-body">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">角色名称</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="role_name" value="{{ role.name }}" disabled class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">角色描述</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="role_description" value="{{ role.description }}" disabled class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="layui-card mt-10">
+                    <div class="layui-card-header">权限分配</div>
+                    <div class="layui-card-body">
+                        <form class="layui-form" id="rolePermissionsForm">
+                            <input type="hidden" name="role_id" value="{{ role.id }}">
+                            <div class="layui-form-item">
+                                <div class="layui-input-block">
+                                    {% for permission in permissions %}
+                                    <div class="layui-form-checkbox">
+                                        <input type="checkbox" name="permission_ids[]" value="{{ permission.id }}" {% if permission in role.permissions %}checked{% endif %}>
+                                        <span>{{ permission.name }} - {{ permission.description }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <div class="layui-input-block">
+                                    <button type="button" class="layui-btn layui-btn-normal" id="savePermissionsBtn">保存权限分配</button>
+                                    <button type="button" class="layui-btn layui-btn-primary" id="backBtn">返回</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+layui.use(['form', 'layer'], function(){  
+    var form = layui.form;
+    var layer = layui.layer;
+    
+    // 保存权限分配按钮点击事件
+    $('#savePermissionsBtn').on('click', function(){  
+        var formData = $('#rolePermissionsForm').serialize();
+        
+        $.ajax({
+            url: '/admin/save-role-permissions/{{ role.id }}',
+            type: 'POST',
+            data: formData,
+            success: function(result){
+                if(result.success){
+                    layer.msg('权限分配成功', {icon: 1});
+                    setTimeout(function(){
+                        window.location.href = '/admin/role-management';
+                    }, 1500);
+                } else {
+                    layer.msg('权限分配失败：' + result.message, {icon: 2});
+                }
+            },
+            error: function(){
+                layer.msg('权限分配失败，请重试', {icon: 2});
+            }
+        });
+    });
+    
+    // 返回按钮点击事件
+    $('#backBtn').on('click', function(){  
+        window.location.href = '/admin/role-management';
+    });
+    
+    // 初始化表单
+    form.render();
+});
+</script>
+{% endblock %}

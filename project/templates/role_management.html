@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}角色管理 - 政企智能舆情分析报告生成智能体应用系统{% endblock %}
+
+{% block content %}
+<div class="layui-card">
+    <div class="layui-card-header">
+        <h3>角色管理</h3>
+        <button class="layui-btn layui-btn-sm layui-btn-normal add-role-btn" data-type="dialog" data-title="添加角色" data-url="{{ url_for('admin.add_role') }}">
+            <i class="layui-icon layui-icon-add-1"></i> 添加角色
+        </button>
+    </div>
+    <div class="layui-card-body">
+        <table class="layui-table" id="role-table" lay-filter="role-table"></table>
+    </div>
+</div>
+
+<!-- 角色添加/编辑表单 -->
+<script type="text/html" id="role-form">
+    <form class="layui-form layui-form-pane" action="" method="post">
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="name" lay-verify="required" placeholder="请输入角色名称" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色描述</label>
+            <div class="layui-input-block">
+                <textarea name="description" placeholder="请输入角色描述" class="layui-textarea"></textarea>
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <div class="layui-input-block">
+                <button class="layui-btn" lay-submit lay-filter="role-form-submit">提交</button>
+                <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+        </div>
+    </form>
+</script>
+
+<!-- 操作按钮模板 -->
+<script type="text/html" id="role-operate">
+    <a class="layui-btn layui-btn-xs layui-btn-warm" lay-event="edit">编辑</a>
+    <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="delete">删除</a>
+</script>
+
+{% endblock %}
+
+{% block script %}
+<script>
+    layui.use(['table', 'layer', 'form', 'jquery'], function(){
+        var table = layui.table;
+        var layer = layui.layer;
+        var form = layui.form;
+        var $ = layui.jquery;
+        
+        // 渲染角色表格
+        table.render({
+            elem: '#role-table',
+            url: '{{ url_for("admin.get_roles") }}',
+            page: true,
+            limit: 10,
+            limits: [10, 20, 30, 50],
+            cols: [[
+                {type: 'checkbox', fixed: 'left'},
+                {field: 'id', title: 'ID', width: 80, sort: true},
+                {field: 'name', title: '角色名称', width: 120},
+                {field: 'description', title: '角色描述'},
+                {field: 'user_count', title: '用户数量', width: 100, sort: true},
+                {field: 'created_at', title: '创建时间', width: 160},
+                {field: 'updated_at', title: '更新时间', width: 160},
+                {fixed: 'right', title: '操作', width: 150, align: 'center', toolbar: '#role-operate'}
+            ]]
+        });
+        
+        // 监听工具条事件
+        table.on('tool(role-table)', function(obj){
+            var data = obj.data;
+            
+            if(obj.event === 'edit'){
+                // 编辑角色
+                $.ajax({
+                    url: '{{ url_for("admin.edit_role") }}/' + data.id,
+                    type: 'GET',
+                    success: function(html){
+                        layer.open({
+                            type: 1,
+                            title: '编辑角色',
+                            area: ['500px', '400px'],
+                            content: html
+                        });
+                    }
+                });
+            } else if(obj.event === 'delete'){
+                // 删除角色
+                layer.confirm('确定要删除角色"' + data.name + '"吗？', {
+                    icon: 3,
+                    title: '确认删除'
+                }, function(index){
+                    $.ajax({
+                        url: '{{ url_for("admin.delete_role") }}/' + data.id,
+                        type: 'POST',
+                        success: function(result){
+                            if(result.success){
+                                layer.msg(result.message, {icon: 1});
+                                obj.del();
+                            } else {
+                                layer.msg(result.message, {icon: 2});
+                            }
+                        }
+                    });
+                    layer.close(index);
+                });
+            }
+        });
+        
+        // 添加角色按钮
+        $('.add-role-btn').on('click', function(){
+            $.ajax({
+                url: '{{ url_for("admin.add_role") }}',
+                type: 'GET',
+                success: function(html){
+                    layer.open({
+                        type: 1,
+                        title: '添加角色',
+                        area: ['500px', '400px'],
+                        content: html
+                    });
+                }
+            });
+        });
+        
+        // 表单提交
+        form.on('submit(role-form-submit)', function(data){
+            var url = data.form.action;
+            
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: data.field,
+                success: function(result){
+                    if(result.success){
+                        layer.msg(result.message, {icon: 1}, function(){
+                            layer.closeAll();
+                            table.reload('role-table');
+                        });
+                    } else {
+                        layer.msg(result.message, {icon: 2});
+                    }
+                }
+            });
+            
+            return false;
+        });
+    });
+</script>
+{% endblock %}

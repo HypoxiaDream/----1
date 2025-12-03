@@ -1,0 +1,33 @@
+{% if role %}
+    <form class="layui-form layui-form-pane" action="{{ url_for('admin.edit_role', role_id=role.id) }}" method="post">
+{% else %}
+    <form class="layui-form layui-form-pane" action="{{ url_for('admin.add_role') }}" method="post">
+{% endif %}
+    <div class="layui-form-item">
+        <label class="layui-form-label">角色名称</label>
+        <div class="layui-input-block">
+            <input type="text" name="name" 
+                   lay-verify="required" 
+                   placeholder="请输入角色名称" 
+                   autocomplete="off" 
+                   class="layui-input"
+                   value="{{ role.name if role else '' }}">
+        </div>
+    </div>
+    
+    <div class="layui-form-item">
+        <label class="layui-form-label">角色描述</label>
+        <div class="layui-input-block">
+            <textarea name="description" 
+                      placeholder="请输入角色描述" 
+                      class="layui-textarea">{{ role.description if role else '' }}</textarea>
+        </div>
+    </div>
+    
+    <div class="layui-form-item" style="margin-bottom: 0;">
+        <div class="layui-input-block">
+            <button class="layui-btn" lay-submit lay-filter="role-form-submit">提交</button>
+            <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{% if settings.app_name %}{{ settings.app_name }} - {% endif %}数据报表{% endblock %}
+{% block content %}
+<div class="layui-body">
+    <!-- 数据报表页面内容 -->
+    <div style="padding: 15px;">
+        <h2 class="layui-text-center layui-mt-4">数据报表</h2>
+        <div class="layui-container">
+            <div class="layui-row layui-col-space15">
+                <!-- 数据卡片 -->
+                <div class="layui-col-lg3 layui-col-md4 layui-col-sm6">
+                    <div class="layui-card">
+                        <div class="layui-card-header">今日舆情数量</div>
+                        <div class="layui-card-body layui-text-center">
+                            <div class="layui-card-content layui-font-18">128</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-lg3 layui-col-md4 layui-col-sm6">
+                    <div class="layui-card">
+                        <div class="layui-card-header">正面舆情</div>
+                        <div class="layui-card-body layui-text-center">
+                            <div class="layui-card-content layui-font-18" style="color: #009688;">85</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-lg3 layui-col-md4 layui-col-sm6">
+                    <div class="layui-card">
+                        <div class="layui-card-header">中性舆情</div>
+                        <div class="layui-card-body layui-text-center">
+                            <div class="layui-card-content layui-font-18" style="color: #FFC107;">27</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-lg3 layui-col-md4 layui-col-sm6">
+                    <div class="layui-card">
+                        <div class="layui-card-header">负面舆情</div>
+                        <div class="layui-card-body layui-text-center">
+                            <div class="layui-card-content layui-font-18" style="color: #FF5722;">16</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="layui-row layui-col-space15 layui-mt-4">
+                <!-- 图表区域 -->
+                <div class="layui-col-lg8">
+                    <div class="layui-card">
+                        <div class="layui-card-header">舆情趋势分析</div>
+                        <div class="layui-card-body">
+                            <div id="trendChart" style="width: 100%; height: 300px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-lg4">
+                    <div class="layui-card">
+                        <div class="layui-card-header">舆情分类占比</div>
+                        <div class="layui-card-body">
+                            <div id="categoryChart" style="width: 100%; height: 300px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    // 初始化layui组件
+    layui.use(['element', 'layer', 'table', 'echarts'], function() {
+        var element = layui.element;
+        var layer = layui.layer;
+        var table = layui.table;
+        var echarts = layui.echarts;
+        
+        // 初始化趋势图
+        var trendChart = echarts.init(document.getElementById('trendChart'));
+        var trendOption = {
+            title: {
+                text: '每日舆情数量',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'axis'
+            },
+            xAxis: {
+                type: 'category',
+                data: ['1日', '2日', '3日', '4日', '5日', '6日', '7日']
+            },
+            yAxis: {
+                type: 'value'
+            },
+            series: [{
+                data: [120, 200, 150, 80, 70, 110, 130],
+                type: 'line'
+            }]
+        };
+        trendChart.setOption(trendOption);
+        
+        // 初始化分类占比图
+        var categoryChart = echarts.init(document.getElementById('categoryChart'));
+        var categoryOption = {
+            title: {
+                text: '舆情分类占比',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'item'
+            },
+            legend: {
+                orient: 'vertical',
+                left: 'left'
+            },
+            series: [{
+                name: '舆情分类',
+                type: 'pie',
+                radius: '50%',
+                data: [
+                    {value: 85, name: '正面舆情'},
+                    {value: 27, name: '中性舆情'},
+                    {value: 16, name: '负面舆情'}
+                ],
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    }
+                }
+            }]
+        };
+        categoryChart.setOption(categoryOption);
+        
+        // 窗口大小改变时重绘图表
+        window.addEventListener('resize', function() {
+            trendChart.resize();
+            categoryChart.resize();
+        });
+    });
+</script>
+{% endblock %}

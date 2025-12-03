@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理 - 政企智能舆情分析报告生成智能体应用系统{% endblock %}
+
+{% block content %}
+<div class="layui-card">
+    <div class="layui-card-header">
+        <h3>用户管理</h3>
+        <button class="layui-btn layui-btn-sm layui-btn-normal add-user-btn" data-type="dialog" data-title="添加用户" data-url="{{ url_for('admin.add_user') }}">
+            <i class="layui-icon layui-icon-add-1"></i> 添加用户
+        </button>
+    </div>
+    <div class="layui-card-body">
+        <table class="layui-table" id="user-table" lay-filter="user-table"></table>
+    </div>
+</div>
+
+<!-- 用户添加/编辑表单 -->
+<script type="text/html" id="user-form">
+    <form class="layui-form layui-form-pane" action="" method="post">
+        <div class="layui-form-item">
+            <label class="layui-form-label">用户名</label>
+            <div class="layui-input-block">
+                <input type="text" name="username" lay-verify="required" placeholder="请输入用户名" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">密码</label>
+            <div class="layui-input-block">
+                <input type="password" name="password" lay-verify="required" placeholder="请输入密码" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色</label>
+            <div class="layui-input-block">
+                <select name="role_id" lay-verify="required">
+                    {% for role in roles %}
+                    <option value="{{ role.id }}">{{ role.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">邮箱</label>
+            <div class="layui-input-block">
+                <input type="text" name="email" lay-verify="email" placeholder="请输入邮箱" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <div class="layui-input-block">
+                <button class="layui-btn" lay-submit lay-filter="user-form-submit">提交</button>
+                <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+        </div>
+    </form>
+</script>
+
+<!-- 操作按钮模板 -->
+<script type="text/html" id="user-operate">
+    <a class="layui-btn layui-btn-xs layui-btn-warm" lay-event="edit">编辑</a>
+    <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="delete">删除</a>
+</script>
+
+{% endblock %}
+
+{% block script %}
+<script>
+    layui.use(['table', 'layer', 'form', 'jquery'], function(){
+        var table = layui.table;
+        var layer = layui.layer;
+        var form = layui.form;
+        var $ = layui.jquery;
+        
+        // 渲染用户表格
+        table.render({
+            elem: '#user-table',
+            url: '{{ url_for("admin.get_users") }}',
+            page: true,
+            limit: 10,
+            limits: [10, 20, 30, 50],
+            cols: [[
+                {type: 'checkbox', fixed: 'left'},
+                {field: 'id', title: 'ID', width: 80, sort: true},
+                {field: 'username', title: '用户名', width: 120},
+                {field: 'email', title: '邮箱', width: 180},
+                {field: 'role_name', title: '角色', width: 120},
+                {field: 'created_at', title: '创建时间', width: 160},
+                {field: 'updated_at', title: '更新时间', width: 160},
+                {fixed: 'right', title: '操作', width: 150, align: 'center', toolbar: '#user-operate'}
+            ]]
+        });
+        
+        // 监听工具条事件
+        table.on('tool(user-table)', function(obj){
+            var data = obj.data;
+            
+            if(obj.event === 'edit'){
+                // 编辑用户
+                $.ajax({
+                    url: '{{ url_for("admin.edit_user") }}/' + data.id,
+                    type: 'GET',
+                    success: function(html){
+                        layer.open({
+                            type: 1,
+                            title: '编辑用户',
+                            area: ['500px', '500px'],
+                            content: html
+                        });
+                    }
+                });
+            } else if(obj.event === 'delete'){
+                // 删除用户
+                layer.confirm('确定要删除用户"' + data.username + '"吗？', {
+                    icon: 3,
+                    title: '确认删除'
+                }, function(index){
+                    $.ajax({
+                        url: '{{ url_for("admin.delete_user") }}/' + data.id,
+                        type: 'POST',
+                        success: function(result){
+                            if(result.success){
+                                layer.msg(result.message, {icon: 1});
+                                obj.del();
+                            } else {
+                                layer.msg(result.message, {icon: 2});
+                            }
+                        }
+                    });
+                    layer.close(index);
+                });
+            }
+        });
+        
+        // 添加用户按钮
+        $('.add-user-btn').on('click', function(){
+            $.ajax({
+                url: '{{ url_for("admin.add_user") }}',
+                type: 'GET',
+                success: function(html){
+                    layer.open({
+                        type: 1,
+                        title: '添加用户',
+                        area: ['500px', '500px'],
+                        content: html
+                    });
+                }
+            });
+        });
+        
+        // 表单提交
+        form.on('submit(user-form-submit)', function(data){
+            var url = data.form.action;
+            
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: data.field,
+                success: function(result){
+                    if(result.success){
+                        layer.msg(result.message, {icon: 1}, function(){
+                            layer.closeAll();
+                            table.reload('user-table');
+                        });
+                    } else {
+                        layer.msg(result.message, {icon: 2});
+                    }
+                }
+            });
+            
+            return false;
+        });
+    });
+</script>
+{% endblock %}

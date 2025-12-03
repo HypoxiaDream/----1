@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}政企智能舆情分析报告生成智能体应用系统{% endblock %}</title>
+    <!-- 引入layui -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='layui-v2.13.2/layui-v2.13.2/layui/css/layui.css') }}">
+    <script src="{{ url_for('static', filename='layui-v2.13.2/layui-v2.13.2/layui/layui.js') }}"></script>
+    <style>
+        /* 基础样式 */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: '微软雅黑', Arial, sans-serif;
+            background-color: #f0f2f5;
+        }
+        
+        /* 顶部导航栏 */
+        .layui-header {
+            background-color: #393D49;
+            border-bottom: none;
+        }
+        
+        /* 左侧菜单 */
+        .layui-side {
+            background-color: #393D49;
+        }
+        
+        /* 菜单图标颜色 */
+        .layui-icon {
+            color: #ccc;
+        }
+        
+        /* 激活的菜单项 */
+        .layui-nav-tree .layui-this, .layui-nav-tree .layui-this > a {
+            background-color: #1E9FFF;
+        }
+        
+        /* 内容区 */
+        .layui-body {
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+        
+        /* 面包屑 */
+        .breadcrumb {
+            margin-bottom: 20px;
+            padding: 0 15px;
+            line-height: 30px;
+            background-color: #fff;
+            border-radius: 4px;
+        }
+        
+        /* 卡片式内容 */
+        .card {
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px 0 rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        
+        /* 操作按钮组 */
+        .btn-group {
+            margin-bottom: 20px;
+        }
+        
+        /* 表格样式 */
+        .layui-table {
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="layui-layout-body">
+    <div class="layui-layout layui-layout-admin">
+        <!-- 顶部导航栏 -->
+        <div class="layui-header">
+            <div class="layui-logo">政企智能舆情分析报告生成智能体应用系统</div>
+            <!-- 右侧用户信息 -->
+            <ul class="layui-nav layui-layout-right">
+                <li class="layui-nav-item">
+                    <a href="javascript:;">
+                        <img src="{{ url_for('static', filename='images/user.png') }}" class="layui-nav-img">
+                        {{ current_user.username }}
+                    </a>
+                    <dl class="layui-nav-child">
+                        <dd><a href="javascript:;">个人资料</a></dd>
+                        <dd><a href="{{ url_for('auth.logout') }}">退出登录</a></dd>
+                    </dl>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- 左侧菜单 -->
+        <div class="layui-side layui-bg-black">
+            <div class="layui-side-scroll">
+                <ul class="layui-nav layui-nav-tree" lay-filter="test">
+                    <!-- 首页 -->
+                    <li class="layui-nav-item">
+                        <a href="{{ url_for('main.index') }}"><i class="layui-icon layui-icon-home"></i> 首页</a>
+                    </li>
+                    
+                    <!-- 数据报表 -->
+                    <li class="layui-nav-item">
+                        <a href="{{ url_for('main.dashboard') }}"><i class="layui-icon layui-icon-chart"></i> 数据报表</a>
+                    </li>
+                    
+                    <!-- 最新报告 -->
+                    <li class="layui-nav-item">
+                        <a href="{{ url_for('main.reports') }}"><i class="layui-icon layui-icon-file"></i> 最新报告</a>
+                    </li>
+                    
+                    <!-- 后台管理（仅管理员可见） -->
+                    {% if current_user.is_authenticated and current_user.role and current_user.role.name == 'admin' %}
+                    <li class="layui-nav-item layui-nav-itemed">
+                        <a href="javascript:;"><i class="layui-icon layui-icon-set"></i> 后台管理</a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="{{ url_for('admin.user_management') }}">用户管理</a></dd>
+                            <dd><a href="{{ url_for('admin.role_management') }}">角色管理</a></dd>
+                            <dd><a href="{{ url_for('admin.system_settings') }}">系统设置</a></dd>
+                        </dl>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 右侧内容区 -->
+        <div class="layui-body">
+            <!-- 面包屑 -->
+            <div class="breadcrumb">
+                <i class="layui-icon layui-icon-home"></i> 首页
+                {% block breadcrumb %}{% endblock %}
+            </div>
+            
+            <!-- 内容主体 -->
+            <div class="card">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+        
+        <!-- 底部 -->
+        <div class="layui-footer">
+            <!-- 底部信息 -->
+            © 2024 政企智能舆情分析报告生成智能体应用系统
+        </div>
+    </div>
+    
+    <!-- layui初始化脚本 -->
+    <script>
+        layui.use(['element', 'layer'], function(){    
+            var element = layui.element;
+            var layer = layui.layer;
+            
+            // 监听菜单点击
+            element.on('nav(test)', function(elem){    
+                // 可以在这里添加菜单点击事件
+            });
+        });
+    </script>
+    
+    {% block script %}{% endblock %}
+</body>
+</html>

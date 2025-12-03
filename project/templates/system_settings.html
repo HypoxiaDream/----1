@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}系统设置 - 政企智能舆情分析报告生成智能体应用系统{% endblock %}
+
+{% block content %}
+<div class="layui-card">
+    <div class="layui-card-header">
+        <h3>系统设置</h3>
+    </div>
+    <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" id="system-settings-form" action="{{ url_for('admin.save_system_settings') }}" method="post">
+            <div class="layui-form-item">
+                <label class="layui-form-label">应用名称</label>
+                <div class="layui-input-block">
+                    <input type="text" name="app_name" 
+                           placeholder="请输入应用名称" 
+                           autocomplete="off" 
+                           class="layui-input"
+                           value="{{ settings['app_name'] if 'app_name' in settings else '政企智能舆情分析报告生成智能体应用系统' }}">
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">应用LOGO</label>
+                <div class="layui-input-block">
+                    <div class="layui-upload">
+                        <button type="button" class="layui-btn" id="upload-logo">
+                            <i class="layui-icon layui-icon-upload"></i> 上传LOGO
+                        </button>
+                        <div class="layui-upload-list">
+                            <img class="layui-upload-img" id="logo-preview" 
+                                 src="{{ settings['app_logo'] if 'app_logo' in settings else '' }}" 
+                                 {% if not settings or 'app_logo' not in settings %}style="display: none;"{% endif %}>
+                            <p id="logo-upload-text"></p>
+                        </div>
+                        <input type="hidden" name="app_logo" id="app_logo" value="{{ settings['app_logo'] if 'app_logo' in settings else '' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">系统描述</label>
+                <div class="layui-input-block">
+                    <textarea name="app_description" 
+                              placeholder="请输入系统描述" 
+                              class="layui-textarea" 
+                              rows="3">{{ settings['app_description'] if 'app_description' in settings else '' }}</textarea>
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <button class="layui-btn layui-btn-primary" type="reset">重置</button>
+                    <button class="layui-btn layui-btn-normal" lay-submit lay-filter="system-settings-submit">保存设置</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    layui.use(['form', 'layer', 'upload', 'jquery'], function(){
+        var form = layui.form;
+        var layer = layui.layer;
+        var upload = layui.upload;
+        var $ = layui.jquery;
+        
+        // 渲染表单
+        form.render();
+        
+        // 上传LOGO
+        upload.render({
+            elem: '#upload-logo',
+            url: '{{ url_for("admin.upload_logo") }}',
+            accept: 'images',
+            acceptMime: 'image/*',
+            done: function(res){
+                if(res.success){
+                    $('#logo-preview').attr('src', res.data.logo_url).show();
+                    $('#app_logo').val(res.data.logo_url);
+                    $('#logo-upload-text').html('<span style="color: #1E9FFF;">上传成功</span>');
+                } else {
+                    layer.msg(res.message, {icon: 2});
+                    $('#logo-upload-text').html('<span style="color: #FF5722;">上传失败：' + res.message + '</span>');
+                }
+            },
+            error: function(){
+                $('#logo-upload-text').html('<span style="color: #FF5722;">上传失败</span>');
+            }
+        });
+        
+        // 表单提交
+        form.on('submit(system-settings-submit)', function(data){
+            var url = data.form.action;
+            
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: data.field,
+                success: function(result){
+                    if(result.success){
+                        layer.msg(result.message, {icon: 1});
+                    } else {
+                        layer.msg(result.message, {icon: 2});
+                    }
+                }
+            });
+            
+            return false;
+        });
+    });
+</script>
+{% endblock %}

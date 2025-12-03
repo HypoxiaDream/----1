@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 政企智能舆情分析报告生成智能体应用系统{% endblock %}
+
+{% block content %}
+<h2>欢迎使用政企智能舆情分析报告生成智能体应用系统</h2>
+<p>这是系统的首页，您可以在这里查看最新的舆情分析报告和数据统计。</p>
+
+<div class="layui-btn-group btn-group">
+    <a href="{{ url_for('main.reports') }}" class="layui-btn layui-btn-primary">查看报告</a>
+    <a href="{{ url_for('main.dashboard') }}" class="layui-btn layui-btn-normal">数据分析</a>
+    {% if current_user.is_authenticated and current_user.role and current_user.role.name == 'admin' %}
+    <a href="{{ url_for('admin.system_settings') }}" class="layui-btn layui-btn-warm">系统设置</a>
+    {% endif %}
+</div>
+
+<div class="layui-row layui-col-space15">
+    <div class="layui-col-md4">
+        <div class="layui-card">
+            <div class="layui-card-header">今日舆情数量</div>
+            <div class="layui-card-body">
+                <p class="layuiadmin-big-font">12,568</p>
+                <p class="layui-text">较昨日 <span class="layuiadmin-span-color">+5.2%</span></p>
+            </div>
+        </div>
+    </div>
+    <div class="layui-col-md4">
+        <div class="layui-card">
+            <div class="layui-card-header">报告生成数量</div>
+            <div class="layui-card-body">
+                <p class="layuiadmin-big-font">356</p>
+                <p class="layui-text">较昨日 <span class="layuiadmin-span-color">+3.8%</span></p>
+            </div>
+        </div>
+    </div>
+    <div class="layui-col-md4">
+        <div class="layui-card">
+            <div class="layui-card-header">用户活跃数</div>
+            <div class="layui-card-body">
+                <p class="layuiadmin-big-font">1,245</p>
+                <p class="layui-text">较昨日 <span class="layuiadmin-span-color">+8.5%</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    layui.use(['element', 'layer'], function(){
+        var layer = layui.layer;
+        
+        // 欢迎提示
+        layer.msg('欢迎使用政企智能舆情分析报告生成智能体应用系统！');
+    });
+</script>
+{% endblock %}

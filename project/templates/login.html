@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>政企智能舆情分析报告生成智能体应用系统 - 登录</title>
+    <script src="https://res.gemcoder.com/js/reload.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+    <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F52BA',
+                        // 政务蓝
+                        secondary: '#0EA5E9',
+                        // 科技蓝
+                        accent: '#10B981',
+                        // 数据绿
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': {
+                                transform: 'translateY(0)'
+                            },
+                            '50%': {
+                                transform: 'translateY(-10px)'
+                            }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .bg-grid {
+                background-size: 40px 40px;
+                background-image: 
+                    linear-gradient(to right, rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .card-glow {
+                box-shadow: 0 0 15px rgba(15, 82, 186, 0.15);
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-300;
+            }
+            .btn-hover {
+                @apply hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 active:translate-y-0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light min-h-screen font-sans overflow-x-hidden">
+    <!-- [MODULE] 5t7_登录页面容器 -->
+    <div class="relative min-h-screen flex flex-col md:flex-row">
+
+        <!-- [MODULE] a7g_右侧登录表单区域 -->
+        <div class="w-full md:w-1/2 flex items-center justify-center p-8 md:p-16 relative">
+            <!-- 移动端标题 -->
+            <div class="md:hidden absolute top-8 left-8 flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+                    <i class="fas fa-database text-white text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-dark">政企智能舆情分析报告生成智能体应用系统</h1>
+            </div>
+            <!-- 登录卡片 -->
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 md:p-10 card-glow relative z-10">
+                <!-- 移动端数据概览 -->
+                <div class="md:hidden grid grid-cols-2 gap-4 mb-8">
+                    <div class="bg-blue-50 rounded-xl p-4">
+                        <div class="text-sm text-gray-500 mb-1">数据总量</div>
+                        <div class="text-2xl font-bold text-primary">128.5<span class="text-sm">TB</span></div>
+                    </div>
+                    <div class="bg-green-50 rounded-xl p-4">
+                        <div class="text-sm text-gray-500 mb-1">日处理量</div>
+                        <div class="text-2xl font-bold text-accent">3.2<span class="text-sm">TB</span></div>
+                    </div>
+                </div>
+                <!-- 登录标题 -->
+                <div class="mb-8">
+                    <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-dark mb-2">欢迎登录</h2>
+                    <p class="text-gray-500">请输入您的账号信息以访问系统</p>
+                </div>
+                <!-- 登录表单 -->
+                <form class="space-y-6" id="loginForm" action="/auth/login" method="post">
+                    <!-- [MODULE] d3f_登录表单:用户名输入 -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700" for="username">用户名</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                            <input class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus outline-none" id="username" name="username" placeholder="请输入用户名" required type="text"/>
+                        </div>
+                    </div>
+                    <!-- [/MODULE] d3f_登录表单:用户名输入 -->
+                    <!-- [MODULE] 7j1_登录表单:密码输入 -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-sm font-medium text-gray-700" for="password">密码</label>
+                            <a class="text-sm text-primary hover:text-primary/80 transition-colors" href="javascript:void(0);">忘记密码?</a>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-lock text-gray-400"></i>
+                            </div>
+                            <input class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg input-focus outline-none" id="password" name="password" placeholder="请输入密码" required type="password"/>
+                            <button class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600" id="togglePassword" type="button">
+                                <i class="fas fa-eye-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- [/MODULE] 7j1_登录表单:密码输入 -->
+                    <!-- [MODULE] 2p5_登录表单:验证码 -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700" for="captcha">验证码</label>
+                        <div class="flex space-x-4">
+                            <div class="relative flex-1">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-shield-alt text-gray-400"></i>
+                                </div>
+                                <input class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus outline-none" id="captcha" name="captcha" placeholder="请输入验证码" required type="text"/>
+                            </div>
+                            <div class="w-32 h-12 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                                <img alt="验证码" class="w-full h-full object-cover" id="captchaImage" src="./api/searchImage?query=verification code with digital elements, government style, security verification code background&amp;width=128&amp;height=48"/>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- [/MODULE] 2p5_登录表单:验证码 -->
+                    <!-- [MODULE] 8s3_登录表单:登录按钮 -->
+                    <button class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-lg btn-hover flex items-center justify-center space-x-2" type="submit">
+                        <span>登录</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <!-- [/MODULE] 8s3_登录表单:登录按钮 -->
+                    <!-- 分隔线 -->
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-200"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-white text-gray-500">其他登录方式</span>
+                        </div>
+                    </div>
+                    <!-- [MODULE] 4q9_登录表单:其他登录方式 -->
+                    <div class="grid grid-cols-3 gap-4">
+                        <button class="flex items-center justify-center border border-gray-300 rounded-lg py-2 hover:bg-gray-50 transition-colors" type="button">
+                            <i class="fab fa-github text-gray-700 text-xl"></i>
+                        </button>
+                        <button class="flex items-center justify-center border border-gray-300 rounded-lg py-2 hover:bg-gray-50 transition-colors" type="button">
+                            <i class="fab fa-qq text-blue-500 text-xl"></i>
+                        </button>
+                        <button class="flex items-center justify-center border border-gray-300 rounded-lg py-2 hover:bg-gray-50 transition-colors" type="button">
+                            <i class="fab fa-weixin text-green-500 text-xl"></i>
+                        </button>
+                    </div>
+                    <!-- [/MODULE] 4q9_登录表单:其他登录方式 -->
+                </form>
+                <!-- 底部注册提示 -->
+                <div class="mt-8 text-center text-sm text-gray-500">
+                    <span>还没有账号?</span>
+                    <a class="text-primary font-medium hover:text-primary/80 transition-colors" href="javascript:void(0);">立即注册</a>
+                </div>
+            </div>
+        </div>
+        <!-- [/MODULE] a7g_右侧登录表单区域 -->
+    </div>
+    <!-- [/MODULE] 5t7_登录页面容器 -->
+
+    <!-- [JSMOD] 6p8_登录表单交互脚本 -->
+    <script id="loginScript">
+        // 页面加载时初始化登录表单交互
+        document.addEventListener('DOMContentLoaded', function () {
+            // 密码显示/隐藏切换
+            var passwordInput = document.getElementById('password');
+            var togglePasswordBtn = document.getElementById('togglePassword');
+            if (togglePasswordBtn && passwordInput) {
+                togglePasswordBtn.addEventListener('click', function () {
+                    var type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+
+                    // 切换图标
+                    var icon = togglePasswordBtn.querySelector('i');
+                    if (type === 'password') {
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            }
+
+            // 验证码图片点击刷新
+            var captchaImage = document.getElementById('captchaImage');
+            if (captchaImage) {
+                captchaImage.addEventListener('click', function () {
+                    // 添加随机参数防止缓存
+                    var src = captchaImage.src.split('?')[0];
+                    captchaImage.src = src + '?t=' + new Date().getTime();
+                });
+            }
+
+            // 登录表单提交处理
+            var loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', function (e) {
+                    // 这里使用默认的表单提交，不需要阻止默认行为
+                    // 实际的登录验证由后端处理
+                });
+            }
+        });
+    </script>
+    <!-- [/JSMOD] 6p8_登录表单交互脚本 -->
+</body>
+</html>
