@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试数据抓取功能</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        form {
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            padding: 8px;
+            width: 300px;
+            font-size: 16px;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .news-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .news-item h3 {
+            margin-top: 0;
+        }
+        .news-meta {
+            color: #666;
+            font-size: 14px;
+        }
+        .error {
+            color: red;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>测试数据抓取功能</h1>
+    
+    <form id="crawl-form" action="http://127.0.0.1:5000/crawl_data" method="post" target="_blank">
+        <label for="keyword">关键词：</label>
+        <input type="text" id="keyword" name="keyword" value="宜宾" required>
+        <button type="submit">开始抓取</button>
+    </form>
+    
+    <div class="error" id="error-message"></div>
+    
+    <h2>抓取结果</h2>
+    <div id="results"></div>
+    
+    <script>
+        document.getElementById('crawl-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const keyword = document.getElementById('keyword').value;
+            const errorDiv = document.getElementById('error-message');
+            const resultsDiv = document.getElementById('results');
+            
+            // 清空之前的结果
+            errorDiv.textContent = '';
+            resultsDiv.innerHTML = '';
+            
+            // 显示加载状态
+            resultsDiv.innerHTML = '<p>正在抓取数据...</p>';
+            
+            // 使用fetch API发送请求
+            fetch('http://127.0.0.1:5000/crawl_data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    'keyword': keyword
+                })
+            })
+            .then(response => response.text())
+            .then(html => {
+                // 创建一个临时DOM元素来解析HTML
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = html;
+                
+                // 提取抓取结果
+                const newsItems = tempDiv.querySelectorAll('.news-item');
+                
+                if (newsItems.length === 0) {
+                    resultsDiv.innerHTML = '<p>没有找到相关新闻</p>';
+                } else {
+                    resultsDiv.innerHTML = '';
+                    newsItems.forEach(item => {
+                        resultsDiv.appendChild(item.cloneNode(true));
+                    });
+                }
+            })
+            .catch(error => {
+                errorDiv.textContent = '抓取过程中发生错误：' + error.message;
+                resultsDiv.innerHTML = '';
+            });
+        });
+    </script>
+</body>
+</html>

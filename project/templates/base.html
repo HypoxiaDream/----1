@@ -110,6 +110,11 @@
                         <a href="{{ url_for('main.reports') }}"><i class="layui-icon layui-icon-file"></i> 最新报告</a>
                     </li>
                     
+                    <!-- 数据抓取 -->
+                    <li class="layui-nav-item">
+                        <a href="{{ url_for('main.crawl_data') }}"><i class="layui-icon layui-icon-search"></i> 数据抓取</a>
+                    </li>
+                    
                     <!-- 后台管理（仅管理员可见） -->
                     {% if current_user.is_authenticated and current_user.role and current_user.role.name == 'admin' %}
                     <li class="layui-nav-item layui-nav-itemed">

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}舆情分析系统 - 数据抓取{% endblock %}
+{% block content %}
+    <!-- 数据抓取页面内容 -->
+    <div style="padding: 15px;">
+        <h2 class="layui-text-center layui-mt-4">数据抓取</h2>
+        <div class="layui-container">
+            <div class="layui-row layui-col-space15">
+                <!-- 搜索框 -->
+                <div class="layui-col-lg12">
+                    <div class="layui-card">
+                        <div class="layui-card-header">数据抓取</div>
+                        <div class="layui-card-body">
+                            <form class="layui-form" action="{{ url_for('main.crawl_data') }}" method="post">
+                                <div class="layui-form-item">
+                                    <div class="layui-input-inline">
+                                        <input type="text" name="keyword" placeholder="输入搜索关键词" value="{{ keyword }}" autocomplete="off" class="layui-input">
+                                    </div>
+                                    <div class="layui-input-inline">
+                                        <button type="submit" class="layui-btn">
+                                            <i class="layui-icon layui-icon-search"></i> 开始抓取
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 错误信息 -->
+            {% if error %}
+            <div class="layui-row layui-col-space15 layui-mt-4">
+                <div class="layui-col-lg12">
+                    <div class="layui-card">
+                        <div class="layui-card-body">
+                            <div class="layui-alert layui-bg-red" style="margin-bottom: 0;">
+                                <i class="layui-icon layui-icon-close"></i>
+                                <strong>抓取失败：</strong>{{ error }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- 抓取结果 -->
+            {% if results %}
+            <div class="layui-row layui-col-space15 layui-mt-4">
+                <div class="layui-col-lg12">
+                    <div class="layui-card">
+                        <div class="layui-card-header">
+                            <span>抓取结果</span>
+                            <span class="layui-badge layui-bg-blue layui-float-right">{{ results|length }}条记录</span>
+                        </div>
+                        <div class="layui-card-body">
+                            <table class="layui-table">
+                                <thead>
+                                    <tr>
+                                        <th>标题</th>
+                                        <th>概要</th>
+                                        <th>来源</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in results %}
+                                    <tr>
+                                        <td>
+                                        {% if item.cover %}
+                                        <img src="{{ item.cover }}" style="width: 80px; height: 60px; margin-right: 10px; float: left;">
+                                        {% endif %}
+                                        <a href="{{ item.url }}" target="_blank" style="word-break: break-all;">{{ item.title }}</a>
+                                    </td>
+                                    <td>{{ item.summary }}</td>
+                                    <td>{{ item.source }}</td>
+                                    <td>
+                                        <a href="{{ item.url }}" target="_blank" class="layui-btn layui-btn-xs">查看原文</a>
+                                    </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- 无结果提示 -->
+            {% if request.method == 'POST' and keyword and not results and not error %}
+            <div class="layui-row layui-col-space15 layui-mt-4">
+                <div class="layui-col-lg12">
+                    <div class="layui-card">
+                        <div class="layui-card-body">
+                            <div class="layui-alert layui-bg-orange" style="margin-bottom: 0;">
+                                <i class="layui-icon layui-icon-info"></i>
+                                <strong>提示：</strong>未找到相关新闻数据
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block script %}
+<script>
+    // 初始化layui组件
+    layui.use(['element', 'layer', 'form'], function() {
+        var element = layui.element;
+        var layer = layui.layer;
+        var form = layui.form;
+        
+        // 可以在这里添加自定义的JavaScript逻辑
+    });
+</script>
+{% endblock %}
