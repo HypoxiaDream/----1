@@ -1,0 +1,33 @@
+-- 创建管理员用户的SQL语句
+-- 请使用SQLite命令行工具或DB Browser for SQLite执行这些语句
+-- 数据库文件路径：instance/database.db
+
+-- 创建角色
+INSERT OR IGNORE INTO role (name) VALUES ('管理员');
+INSERT OR IGNORE INTO role (name) VALUES ('用户');
+
+-- 创建权限
+INSERT OR IGNORE INTO permission (name) VALUES ('view_content');
+INSERT OR IGNORE INTO permission (name) VALUES ('add_content');
+INSERT OR IGNORE INTO permission (name) VALUES ('edit_content');
+INSERT OR IGNORE INTO permission (name) VALUES ('delete_content');
+INSERT OR IGNORE INTO permission (name) VALUES ('manage_users');
+
+-- 为管理员角色分配所有权限
+-- 首先获取角色ID和权限ID
+WITH admin_role_id AS (
+    SELECT id FROM role WHERE name = '管理员'
+),
+permission_ids AS (
+    SELECT id FROM permission
+)
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id)
+SELECT admin_role_id.id, permission_ids.id FROM admin_role_id, permission_ids;
+
+-- 创建管理员用户
+-- 密码哈希：admin123
+INSERT OR IGNORE INTO user (username, email, password_hash, role_id)
+VALUES ('admin', 'admin@example.com', 'pbkdf2:sha256:60070c049925f3ee305d637364550334bc25d1720251781a978c32a5679b207e$d15b0039e922ca683269438b4b02656d1b1b353923b48a149639c87e652b3710', 1);
+
+-- 查询管理员用户
+SELECT * FROM user WHERE username = 'admin';

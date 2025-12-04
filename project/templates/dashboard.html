@@ -1,7 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{% if settings.app_name %}{{ settings.app_name }} - {% endif %}数据报表{% endblock %}
+{% block title %}{% if settings and settings.app_name %}{{ settings.app_name }} - {% endif %}数据报表{% endblock %}
 {% block content %}
-<div class="layui-body">
     <!-- 数据报表页面内容 -->
     <div style="padding: 15px;">
         <h2 class="layui-text-center layui-mt-4">数据报表</h2>
@@ -63,7 +62,6 @@
             </div>
         </div>
     </div>
-</div>
 {% endblock %}
 
 {% block script %}

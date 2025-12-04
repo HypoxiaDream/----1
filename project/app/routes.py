@@ -21,10 +21,18 @@ def logout():
 @login_required
 def dashboard():
     """数据报表页面"""
-    return render_template('dashboard.html')
+    # 创建一个settings对象（字典）来传递给模板
+    settings = {
+        'app_name': '政企智能舆情分析报告生成智能体应用系统'
+    }
+    return render_template('dashboard.html', settings=settings)
 
 @bp.route('/reports')
 @login_required
 def reports():
     """最新报告页面"""
-    return render_template('reports.html')
+    # 创建一个settings对象（字典）来传递给模板
+    settings = {
+        'app_name': '政企智能舆情分析报告生成智能体应用系统'
+    }
+    return render_template('reports.html', settings=settings)

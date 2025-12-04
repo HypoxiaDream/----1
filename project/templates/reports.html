@@ -1,7 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{% if settings.app_name %}{{ settings.app_name }} - {% endif %}最新报告{% endblock %}
+{% block title %}{% if settings and settings.app_name %}{{ settings.app_name }} - {% endif %}最新报告{% endblock %}
 {% block content %}
-<div class="layui-body">
     <!-- 最新报告页面内容 -->
     <div style="padding: 15px;">
         <h2 class="layui-text-center layui-mt-4">最新报告</h2>
@@ -93,7 +92,6 @@
             </div>
         </div>
     </div>
-</div>
 {% endblock %}
 
 {% block script %}

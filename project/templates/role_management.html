@@ -4,8 +4,8 @@
 
 {% block content %}
 <div class="layui-card">
-    <div class="layui-card-header">
-        <h3>角色管理</h3>
+    <div class="layui-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin: 0;">角色管理</h3>
         <button class="layui-btn layui-btn-sm layui-btn-normal add-role-btn" data-type="dialog" data-title="添加角色" data-url="{{ url_for('admin.add_role') }}">
             <i class="layui-icon layui-icon-add-1"></i> 添加角色
         </button>

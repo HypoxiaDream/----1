@@ -61,7 +61,7 @@
                 box-shadow: 0 0 15px rgba(15, 82, 186, 0.15);
             }
             .input-focus {
-                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-300;
+                focus: ring-2 ring-primary/50 border-primary transition-all duration-300;
             }
             .btn-hover {
                 @apply hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 active:translate-y-0;
@@ -130,22 +130,7 @@
                         </div>
                     </div>
                     <!-- [/MODULE] 7j1_登录表单:密码输入 -->
-                    <!-- [MODULE] 2p5_登录表单:验证码 -->
-                    <div class="space-y-2">
-                        <label class="block text-sm font-medium text-gray-700" for="captcha">验证码</label>
-                        <div class="flex space-x-4">
-                            <div class="relative flex-1">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i class="fas fa-shield-alt text-gray-400"></i>
-                                </div>
-                                <input class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus outline-none" id="captcha" name="captcha" placeholder="请输入验证码" required type="text"/>
-                            </div>
-                            <div class="w-32 h-12 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                                <img alt="验证码" class="w-full h-full object-cover" id="captchaImage" src="./api/searchImage?query=verification code with digital elements, government style, security verification code background&amp;width=128&amp;height=48"/>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- [/MODULE] 2p5_登录表单:验证码 -->
+
                     <!-- [MODULE] 8s3_登录表单:登录按钮 -->
                     <button class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-lg btn-hover flex items-center justify-center space-x-2" type="submit">
                         <span>登录</span>
@@ -210,15 +195,7 @@
                 });
             }
 
-            // 验证码图片点击刷新
-            var captchaImage = document.getElementById('captchaImage');
-            if (captchaImage) {
-                captchaImage.addEventListener('click', function () {
-                    // 添加随机参数防止缓存
-                    var src = captchaImage.src.split('?')[0];
-                    captchaImage.src = src + '?t=' + new Date().getTime();
-                });
-            }
+
 
             // 登录表单提交处理
             var loginForm = document.getElementById('loginForm');

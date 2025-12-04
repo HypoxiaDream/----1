@@ -4,8 +4,8 @@
 
 {% block content %}
 <div class="layui-card">
-    <div class="layui-card-header">
-        <h3>用户管理</h3>
+    <div class="layui-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin: 0;">用户管理</h3>
         <button class="layui-btn layui-btn-sm layui-btn-normal add-user-btn" data-type="dialog" data-title="添加用户" data-url="{{ url_for('admin.add_user') }}">
             <i class="layui-icon layui-icon-add-1"></i> 添加用户
         </button>
