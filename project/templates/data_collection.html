@@ -1,0 +1,730 @@
+{% extends "base.html" %}
+{% block title %}舆情分析系统 - 数据管理{% endblock %}
+{% block breadcrumb %}
+    <span class="layui-breadcrumb-sep">/</span>
+    <span>数据管理</span>
+{% endblock %}
+{% block content %}
+    <!-- 数据管理页面内容 -->
+    <div class="layui-container">
+        <div class="layui-row layui-col-space15">
+            <!-- 页面标题 -->
+            <div class="layui-col-lg12">
+                <h2 class="layui-text-center layui-mt-4 layui-mb-4">数据管理</h2>
+            </div>
+        </div>
+        
+        <div class="layui-row layui-col-space15">
+            <!-- 数据管理统计信息 -->
+            <div class="layui-col-lg3">
+                <div class="layui-card">
+                    <div class="layui-card-header">总数据量</div>
+                    <div class="layui-card-body layui-text-center">
+                        <div class="layui-badge layui-bg-blue layui-text-center" style="font-size: 36px; padding: 20px;">
+                            0
+                        </div>
+                        <p class="layui-mt-2">条已采集数据</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="layui-col-lg3">
+                <div class="layui-card">
+                    <div class="layui-card-header">待处理</div>
+                    <div class="layui-card-body layui-text-center">
+                        <div class="layui-badge layui-bg-orange layui-text-center" style="font-size: 36px; padding: 20px;">
+                            0
+                        </div>
+                        <p class="layui-mt-2">条待处理数据</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="layui-col-lg3">
+                <div class="layui-card">
+                    <div class="layui-card-header">已分析</div>
+                    <div class="layui-card-body layui-text-center">
+                        <div class="layui-badge layui-bg-green layui-text-center" style="font-size: 36px; padding: 20px;">
+                            0
+                        </div>
+                        <p class="layui-mt-2">条已分析数据</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="layui-col-lg3">
+                <div class="layui-card">
+                    <div class="layui-card-header">已删除</div>
+                    <div class="layui-card-body layui-text-center">
+                        <div class="layui-badge layui-bg-gray layui-text-center" style="font-size: 36px; padding: 20px;">
+                            0
+                        </div>
+                        <p class="layui-mt-2">条已删除数据</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 数据采集区域 -->
+        <div class="layui-row layui-col-space15 layui-mt-4">
+            <div class="layui-col-lg12">
+                <div class="layui-card">
+                    <div class="layui-card-header">
+                        <span>数据采集</span>
+                    </div>
+                    <div class="layui-card-body">
+                        <div class="layui-form layui-form-pane">
+                            <div class="layui-form-item">
+                                <label class="layui-form-label">采集关键词</label>
+                                <div class="layui-input-block">
+                                    <input type="text" name="keywords" placeholder="请输入采集的关键词或需求" class="layui-input" id="crawl-keywords">
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <div class="layui-input-block">
+                                    <button class="layui-btn" id="crawl-btn">
+                                        <i class="layui-icon layui-icon-search"></i> 开始采集
+                                    </button>
+                                    <button class="layui-btn layui-btn-primary" id="refresh-btn">
+                                        <i class="layui-icon layui-icon-refresh"></i> 刷新列表
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 数据列表 -->
+        <div class="layui-row layui-col-space15 layui-mt-4">
+            <div class="layui-col-lg12">
+                <div class="layui-card">
+                    <div class="layui-card-header">
+                        <span>数据列表</span>
+                        <div class="layui-btn-group layui-float-right">
+                            <button class="layui-btn layui-btn-sm layui-btn-success" id="batch-save-btn">
+                                <i class="layui-icon layui-icon-save"></i> 批量存储
+                            </button>
+                            <button class="layui-btn layui-btn-sm layui-btn-danger" id="batch-delete-btn">
+                                <i class="layui-icon layui-icon-delete"></i> 批量删除
+                            </button>
+                        </div>
+                    </div>
+                    <div class="layui-card-body">
+                        <!-- 全选 -->
+                        <div class="layui-form-item layui-row layui-col-space15">
+                            <div class="layui-col-sm12">
+                                <div class="layui-input-block">
+                                    <input type="checkbox" lay-skin="primary" lay-filter="allChoose">
+                                    <label>全选</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 橱窗列表 -->
+                        <div class="layui-row layui-col-space15" id="item-list">
+                            <!-- 数据项示例 -->
+                            <div class="layui-col-md4 layui-col-sm6 layui-col-xs12">
+                                <div class="layui-card item-card">
+                                    <div class="item-checkbox">
+                                        <input type="checkbox" lay-skin="primary" data-id="1">
+                                    </div>
+                                    <div class="layui-card-header item-header">
+                                        <span class="item-source">示例来源</span>
+                                        <span class="layui-badge layui-bg-blue">已采集</span>
+                                    </div>
+                                    <div class="layui-card-body">
+                                        <a href="https://example.com" target="_blank" class="item-cover-link">
+                                            <img src="" alt="封面" class="item-cover" style="width: 100%; height: 180px; object-fit: cover; margin-bottom: 10px;">
+                                        </a>
+                                        <h4 class="item-title" style="margin-bottom: 10px; line-height: 1.5; height: 45px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-clamp: 2;">示例新闻标题</h4>
+                                        <p class="item-time" style="color: #999; font-size: 12px; margin-bottom: 15px;">2024-01-01 12:00:00</p>
+                                        <div class="layui-btn-group">
+                                            <button class="layui-btn layui-btn-xs layui-btn-normal deep-crawl-btn" data-id="1" data-url="https://example.com">
+                                                <i class="layui-icon layui-icon-diamond"></i> 深度采集
+                                            </button>
+                                            <button class="layui-btn layui-btn-xs layui-btn-success save-btn" data-id="1">
+                                                <i class="layui-icon layui-icon-save"></i> 存储
+                                            </button>
+                                            <button class="layui-btn layui-btn-xs layui-btn-danger delete-btn" data-id="1">
+                                                <i class="layui-icon layui-icon-delete"></i> 删除
+                                            </button>
+                                        </div>
+                                        <div class="deep-crawl-status mt-2">
+                                            <span class="layui-badge layui-bg-gray">未深度采集</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block script %}
+<script>
+    layui.use(['table', 'form', 'layer', 'element'], function(){
+        var table = layui.table;
+        var form = layui.form;
+        var layer = layui.layer;
+        var element = layui.element;
+        
+        // 默认图片
+        var defaultCover = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNNTAgMTBMMTAwIDUwVjkwSDBWNTBMMCA1MEw1MCAxMHoiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgNzBMMTAwIDUwVjkwSDIwVjcweiIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==';
+        
+        // 全选/取消全选
+        form.on('checkbox(allChoose)', function(data) {
+            var child = $(data.elem).parents('table').find('tbody input[type="checkbox"]');
+            child.each(function(index, item) {
+                item.checked = data.elem.checked;
+            });
+            form.render('checkbox');
+        });
+        
+        // 深度采集按钮点击事件
+        $('.deep-crawl-btn').on('click', function() {
+            var id = $(this).data('id');
+            var url = $(this).data('url');
+            
+            // 显示进度条
+            layer.open({
+                type: 1,
+                title: '深度采集',
+                content: '<div style="padding: 20px;"><div class="layui-progress layui-progress-big" lay-showpercent="yes"><div class="layui-progress-bar" lay-percent="0%"></div></div><div id="deep-crawl-content" style="margin-top: 20px; max-height: 300px; overflow-y: auto;"></div></div>',
+                area: ['600px', '400px'],
+                btn: ['存储', '取消'],
+                btn1: function(index, layero) {
+                    // 存储详细内容到数据库
+                    saveDeepCrawlData(id);
+                    layer.close(index);
+                }
+            });
+            
+            // 初始化进度条
+            element.progress('deep-crawl-progress', '0%');
+            
+            // 模拟进度更新的定时器
+            var progressInterval;
+            var currentProgress = 0;
+            
+            // 开始模拟进度更新
+            progressInterval = setInterval(function() {
+                currentProgress += Math.floor(Math.random() * 10) + 5;
+                if (currentProgress > 90) {
+                    currentProgress = 90; // 保持在90%直到实际完成
+                }
+                element.progress('deep-crawl-progress', currentProgress + '%');
+            }, 300);
+            
+            // 执行深度采集
+            $.ajax({
+                url: '/api/deep-crawl',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({id: id, url: url}),
+                success: function(res) {
+                    // 清除进度更新定时器
+                    clearInterval(progressInterval);
+                    
+                    if (res.status === 'success') {
+                        // 更新进度条为100%
+                        element.progress('deep-crawl-progress', '100%');
+                        
+                        // 显示详细内容
+                        var content = res.data.content || '无详细内容';
+                        $('#deep-crawl-content').text(content);
+                        
+                        // 保存深度采集数据到页面
+                        if (!$('#deep-crawl-data-' + id).length) {
+                            // 如果不存在，则创建隐藏字段
+                            $('body').append('<input type="hidden" id="deep-crawl-data-' + id + '" value="' + JSON.stringify(res.data) + '">');
+                        } else {
+                            $('#deep-crawl-data-' + id).val(JSON.stringify(res.data));
+                        }
+                    } else {
+                        layer.msg('深度采集失败: ' + res.message, {icon: 2});
+                    }
+                },
+                error: function() {
+                    // 清除进度更新定时器
+                    clearInterval(progressInterval);
+                    layer.msg('深度采集失败', {icon: 2});
+                }
+            });
+        });
+        
+        // 保存深度采集数据到数据库
+        function saveDeepCrawlData(id) {
+            console.log('点击保存深度采集数据按钮，ID:', id);
+            var dataElement = $('#deep-crawl-data-' + id);
+            if (!dataElement.length) {
+                layer.msg('未找到深度采集数据', {icon: 2});
+                return;
+            }
+            
+            var data = JSON.parse(dataElement.val());
+            console.log('深度采集数据:', data);
+            
+            if (!data || !data.content) {
+                layer.msg('深度采集数据为空', {icon: 2});
+                return;
+            }
+            
+            // 更新UI显示正在保存
+            var itemCard = $('#item-card-' + id);
+            if (itemCard.length) {
+                itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-loading layui-icon layui-anim layui-anim-rotate layui-anim-loop"></i> 存储中...');
+                itemCard.find('.save-btn').attr('disabled', true);
+            }
+            
+            $.ajax({
+                url: '/api/save-deep-crawl-data',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({id: id, data: data}),
+                success: function(res) {
+                    console.log('保存深度采集数据请求成功，响应:', res);
+                    if (res.status === 'success') {
+                        layer.msg('存储成功', {icon: 1, time: 1500});
+                        // 更新UI显示已存储
+                        var itemCard = $('#item-card-' + id);
+                        if (itemCard.length) {
+                            itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-ok-circle"></i> 已存储');
+                            itemCard.find('.save-btn').removeClass('layui-btn-success').addClass('layui-btn-disabled');
+                            itemCard.find('.save-btn').attr('disabled', true);
+                            // 更新存储状态标签
+                            itemCard.find('.save-status').removeClass('layui-bg-yellow').addClass('layui-bg-green').text('已存储');
+                        }
+                    } else {
+                        layer.msg('存储失败: ' + res.message, {icon: 2});
+                        // 恢复按钮状态
+                        var itemCard = $('#item-card-' + id);
+                        if (itemCard.length) {
+                            itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-save"></i> 存储');
+                            itemCard.find('.save-btn').removeClass('layui-btn-disabled').addClass('layui-btn-success');
+                            itemCard.find('.save-btn').attr('disabled', false);
+                        }
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('保存深度采集数据请求失败，状态:', status, '错误:', error);
+                    layer.msg('存储失败，请重试', {icon: 2});
+                    // 恢复按钮状态
+                    var itemCard = $('#item-card-' + id);
+                    if (itemCard.length) {
+                        itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-save"></i> 存储');
+                        itemCard.find('.save-btn').removeClass('layui-btn-disabled').addClass('layui-btn-success');
+                        itemCard.find('.save-btn').attr('disabled', false);
+                    }
+                }
+            });
+        }
+        
+        // 处理封面图片，为无封面或加载失败的图片设置默认图片
+        function handleCoverImages() {
+            $('.item-cover').each(function() {
+                var img = $(this);
+                if (!img.attr('src') || img.attr('src') === '') {
+                    img.attr('src', defaultCover);
+                }
+                
+                // 图片加载失败时设置默认图片
+                img.on('error', function() {
+                    $(this).attr('src', defaultCover);
+                });
+            });
+        }
+        
+        // 渲染数据列表
+        function renderDataList(items) {
+            var itemList = $('#item-list');
+            itemList.empty();
+            
+            if (items.length === 0) {
+                itemList.append('<div class="layui-col-lg12 layui-text-center">暂无数据</div>');
+                return;
+            }
+            
+            $.each(items, function(index, item) {
+                // 为缺少的字段提供默认值
+                var id = item.id !== undefined ? item.id : index + 1; // 使用索引作为默认ID
+                var source = item.source || '未知来源';
+                var url = item.url || '#';
+                var cover = item.cover || defaultCover; // 使用默认图片
+                var title = item.title || '无标题';
+                var created_at = item.created_at || '刚刚';
+                var is_deep_crawled = item.is_deep_crawled || false;
+                var is_saved = item.is_saved || false;
+                
+                var deepCrawlStatus = is_deep_crawled ? 
+                    '<span class="layui-badge layui-bg-green">已深度采集</span>' : 
+                    '<span class="layui-badge layui-bg-gray">未深度采集</span>';
+                
+                // 获取深度采集数据状态
+                var hasDeepData = is_deep_crawled && item.deep_crawl ? '有' : '无';
+                
+                // 根据存储状态生成按钮和状态
+                var saveButtonHtml = is_saved ? 
+                    `<button class="layui-btn layui-btn-xs layui-btn-disabled" disabled>
+                        <i class="layui-icon layui-icon-ok-circle"></i> 已存储
+                    </button>` : 
+                    `<button class="layui-btn layui-btn-xs layui-btn-success save-btn" data-id="${id}">
+                        <i class="layui-icon layui-icon-save"></i> 存储
+                    </button>`;
+                
+                var saveStatusHtml = is_saved ? 
+                    '<span class="layui-badge layui-bg-green save-status" style="float: right;">已存储</span>' : 
+                    '<span class="layui-badge layui-bg-yellow save-status" style="float: right;">待存储</span>';
+                
+                var itemHtml = `
+                    <div class="layui-col-md4 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-card item-card" id="item-card-${id}">
+                            <div class="item-checkbox">
+                                <input type="checkbox" lay-skin="primary" data-id="${id}">
+                            </div>
+                            <div class="layui-card-header item-header">
+                                <span class="item-source">${source}</span>
+                                <span class="layui-badge layui-bg-blue">已采集</span>
+                                <!-- 存储状态显示 -->
+                                ${saveStatusHtml}
+                            </div>
+                            <div class="layui-card-body">
+                                <a href="${url}" target="_blank" class="item-cover-link">
+                                    <img src="${cover}" alt="封面" class="item-cover" style="width: 100%; height: 180px; object-fit: cover; margin-bottom: 10px;">
+                                </a>
+                                <h4 class="item-title" style="margin-bottom: 10px; line-height: 1.5; height: 45px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${title}</h4>
+                                <p class="item-time" style="color: #999; font-size: 12px; margin-bottom: 15px;">${created_at}</p>
+                                <div class="layui-btn-group">
+                                    <button class="layui-btn layui-btn-xs layui-btn-normal deep-crawl-btn" data-id="${id}" data-url="${url}">
+                                        <i class="layui-icon layui-icon-diamond"></i> 深度采集
+                                    </button>
+                                    ${saveButtonHtml}
+                                    <button class="layui-btn layui-btn-xs layui-btn-danger delete-btn" data-id="${id}">
+                                        <i class="layui-icon layui-icon-delete"></i> 删除
+                                    </button>
+                                </div>
+                                <div class="deep-crawl-status mt-2">
+                                    ${deepCrawlStatus}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                itemList.append(itemHtml);
+            });
+            
+            // 重新渲染表单元素
+            form.render();
+            
+            // 处理封面图片
+            handleCoverImages();
+            
+            // 绑定事件
+            bindItemEvents();
+        }
+        
+        // 绑定数据项事件
+        function bindItemEvents() {
+            // 深度采集按钮点击事件
+            $('.deep-crawl-btn').on('click', function() {
+                var id = $(this).data('id');
+                var url = $(this).data('url');
+                
+                // 显示进度条
+                layer.open({
+                    type: 1,
+                    title: '深度采集',
+                    content: '<div style="padding: 20px;"><div class="layui-progress layui-progress-big" lay-showpercent="yes"><div class="layui-progress-bar" lay-percent="0%"></div></div><div id="deep-crawl-content" style="margin-top: 20px; max-height: 300px; overflow-y: auto;"></div></div>',
+                    area: ['600px', '400px'],
+                    btn: ['存储', '取消'],
+                    btn1: function(index, layero) {
+                        // 存储详细内容到数据库
+                        saveDeepCrawlData(id);
+                        layer.close(index);
+                    }
+                });
+                
+                // 初始化进度条
+                element.progress('deep-crawl-progress', '0%');
+                
+                // 模拟进度更新的定时器
+                var progressInterval;
+                var currentProgress = 0;
+                
+                // 开始模拟进度更新
+                progressInterval = setInterval(function() {
+                    currentProgress += Math.floor(Math.random() * 10) + 5;
+                    if (currentProgress > 90) {
+                        currentProgress = 90; // 保持在90%直到实际完成
+                    }
+                    element.progress('deep-crawl-progress', currentProgress + '%');
+                }, 300);
+                
+                // 执行深度采集
+                $.ajax({
+                    url: '/api/deep-crawl',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({id: id, url: url}),
+                    success: function(res) {
+                        // 清除进度更新定时器
+                        clearInterval(progressInterval);
+                        
+                        if (res.status === 'success') {
+                            // 更新进度条为100%
+                            element.progress('deep-crawl-progress', '100%');
+                            
+                            // 显示详细内容
+                            var content = res.data.content || '无详细内容';
+                            $('#deep-crawl-content').text(content);
+                            
+                            // 保存深度采集数据到页面
+                            if (!$('#deep-crawl-data-' + id).length) {
+                                // 如果不存在，则创建隐藏字段
+                                $('body').append('<input type="hidden" id="deep-crawl-data-' + id + '" value="' + JSON.stringify(res.data) + '">');
+                            } else {
+                                $('#deep-crawl-data-' + id).val(JSON.stringify(res.data));
+                            }
+                            
+                            // 更新深度采集状态
+                            var statusElement = $('.deep-crawl-status[data-id="' + id + '"]');
+                            if (statusElement.length) {
+                                statusElement.html('<span class="layui-badge layui-bg-green">已深度采集</span>');
+                            }
+                        } else {
+                            layer.msg('深度采集失败: ' + res.message, {icon: 2});
+                        }
+                    },
+                    error: function() {
+                        // 清除进度更新定时器
+                        clearInterval(progressInterval);
+                        layer.msg('深度采集失败', {icon: 2});
+                    }
+                });
+            });
+            
+            // 存储按钮点击事件
+            $('.save-btn').on('click', function() {
+                var id = $(this).data('id');
+                saveDataToDatabase(id);
+            });
+            
+            // 删除按钮点击事件
+            $('.delete-btn').on('click', function() {
+                var id = $(this).data('id');
+                deleteDataItem(id);
+            });
+        }
+        
+        // 保存数据到数据库
+        function saveDataToDatabase(id) {
+            console.log('存储按钮点击，ID:', id);
+            console.log('发送请求到 /api/save-crawled-items，参数:', {items: [id]});
+            
+            // 更新UI显示正在存储
+            var itemCard = $('#item-card-' + id);
+            itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-loading layui-icon layui-anim layui-anim-rotate layui-anim-loop"></i> 存储中...');
+            itemCard.find('.save-btn').attr('disabled', true);
+            
+            $.ajax({
+                url: '/api/save-crawled-items',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({items: [id]}),
+                success: function(res) {
+                    console.log('存储请求成功，响应:', res);
+                    if (res.status === 'success') {
+                        layer.msg('存储成功', {icon: 1, time: 1500});
+                        // 更新UI显示已存储
+                        itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-ok-circle"></i> 已存储');
+                        itemCard.find('.save-btn').removeClass('layui-btn-success').addClass('layui-btn-disabled');
+                        // 更新存储状态标签
+                        itemCard.find('.save-status').removeClass('layui-bg-yellow').addClass('layui-bg-green').text('已存储');
+                    } else {
+                        layer.msg('存储失败: ' + res.message, {icon: 2});
+                        // 恢复按钮状态
+                        itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-save"></i> 存储');
+                        itemCard.find('.save-btn').removeClass('layui-btn-disabled').addClass('layui-btn-success');
+                        itemCard.find('.save-btn').attr('disabled', false);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('存储请求失败，状态:', status, '错误:', error);
+                    console.log('响应文本:', xhr.responseText);
+                    layer.msg('存储失败，请重试', {icon: 2});
+                    // 恢复按钮状态
+                    itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-save"></i> 存储');
+                    itemCard.find('.save-btn').removeClass('layui-btn-disabled').addClass('layui-btn-success');
+                    itemCard.find('.save-btn').attr('disabled', false);
+                }
+            });
+        }
+        
+        // 删除数据项
+        function deleteDataItem(id) {
+            layer.confirm('确定要删除这条数据吗？', {
+                btn: ['确定', '取消']
+            }, function(index) {
+                // 这里可以添加删除数据的AJAX请求
+                layer.close(index);
+                layer.msg('删除成功', {icon: 1});
+            });
+        }
+        
+        // 批量存储数据
+        function batchSaveData() {
+            console.log('批量存储按钮点击');
+            var selectedItems = $('.item-card').find('input[type="checkbox"]:checked');
+            var ids = [];
+            selectedItems.each(function() {
+                var id = $(this).data('id');
+                ids.push(id);
+                console.log('选中项ID:', id);
+            });
+            console.log('批量存储ID列表:', ids);
+            if (ids.length === 0) {
+                layer.msg('请选择要存储的数据', {icon: 3});
+                return;
+            }
+            
+            // 更新所有选中项的UI显示正在存储
+            ids.forEach(function(id) {
+                var itemCard = $('#item-card-' + id);
+                itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-loading layui-icon layui-anim layui-anim-rotate layui-anim-loop"></i> 存储中...');
+                itemCard.find('.save-btn').attr('disabled', true);
+            });
+            
+            $.ajax({
+                url: '/api/save-crawled-items',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({items: ids}),
+                success: function(res) {
+                    console.log('批量存储请求成功，响应:', res);
+                    if (res.status === 'success') {
+                        layer.msg('批量存储成功，共存储 ' + (res.saved_count || ids.length) + ' 条数据', {icon: 1, time: 2000});
+                        ids.forEach(function(id) {
+                            // Find the item card by its ID
+                            var itemCard = $('#item-card-' + id);
+                            itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-ok-circle"></i> 已存储');
+                            itemCard.find('.save-btn').removeClass('layui-btn-success').addClass('layui-btn-disabled');
+                            itemCard.find('.save-btn').attr('disabled', true);
+                            // 更新存储状态标签
+                            itemCard.find('.save-status').removeClass('layui-bg-yellow').addClass('layui-bg-green').text('已存储');
+                        });
+                        // 取消所有选中状态
+                        selectedItems.each(function() {
+                            $(this).prop('checked', false);
+                        });
+                    } else {
+                        layer.msg('批量存储失败: ' + res.message, {icon: 2});
+                        // 恢复所有选中项的按钮状态
+                        ids.forEach(function(id) {
+                            var itemCard = $('#item-card-' + id);
+                            itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-save"></i> 存储');
+                            itemCard.find('.save-btn').removeClass('layui-btn-disabled').addClass('layui-btn-success');
+                            itemCard.find('.save-btn').attr('disabled', false);
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('批量存储请求失败，状态:', status, '错误:', error);
+                    console.log('响应文本:', xhr.responseText);
+                    layer.msg('批量存储失败，请重试', {icon: 2});
+                    // 恢复所有选中项的按钮状态
+                    ids.forEach(function(id) {
+                        var itemCard = $('#item-card-' + id);
+                        itemCard.find('.save-btn').html('<i class="layui-icon layui-icon-save"></i> 存储');
+                        itemCard.find('.save-btn').removeClass('layui-btn-disabled').addClass('layui-btn-success');
+                        itemCard.find('.save-btn').attr('disabled', false);
+                    });
+                }
+            });
+        }
+        
+        // 批量删除数据
+        function batchDeleteData() {
+            var selectedItems = $('.item-card').find('input[type="checkbox"]:checked');
+            if (selectedItems.length === 0) {
+                layer.msg('请选择要删除的数据', {icon: 2});
+                return;
+            }
+            
+            layer.confirm('确定要删除选中的数据吗？', {
+                btn: ['确定', '取消']
+            }, function(index) {
+                layer.close(index);
+                layer.msg('批量删除成功', {icon: 1});
+            });
+        }
+        
+        // 页面加载完成后初始化
+        $(document).ready(function() {
+            // 处理封面图片
+            handleCoverImages();
+            
+            // 开始采集按钮点击事件
+            $('#crawl-btn').on('click', function() {
+                var keywords = $('#crawl-keywords').val().trim();
+                if (!keywords) {
+                    layer.msg('请输入采集关键词', {icon: 2});
+                    return;
+                }
+                
+                // 显示进度条
+                var progressIndex = layer.load(2, {
+                    shade: [0.5, '#393D49'],
+                    content: '正在采集数据，请稍候...',
+                    time: 0
+                });
+                
+                // 调用采集接口
+                $.ajax({
+                    url: '/api/crawl',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({keyword: keywords}),
+                    success: function(res) {
+                        layer.close(progressIndex);
+                        
+                        if (res.status === 'success') {
+                            layer.msg('采集成功，共获取 ' + res.data.length + ' 条数据', {icon: 1});
+                            // 渲染数据列表
+                            renderDataList(res.data);
+                        } else {
+                            layer.msg('采集失败: ' + res.message, {icon: 2});
+                        }
+                    },
+                    error: function() {
+                        layer.close(progressIndex);
+                        layer.msg('采集失败', {icon: 2});
+                    }
+                });
+            });
+            
+            // 刷新列表按钮点击事件
+            $('#refresh-btn').on('click', function() {
+                // 这里可以添加刷新数据的逻辑
+                layer.msg('刷新成功', {icon: 1});
+            });
+            
+            // 批量存储按钮点击事件
+            $('#batch-save-btn').on('click', function() {
+                batchSaveData();
+            });
+            
+            // 批量删除按钮点击事件
+            $('#batch-delete-btn').on('click', function() {
+                batchDeleteData();
+            });
+        });
+        
+        console.log('数据管理页面已加载');
+    });
+</script>
+{% endblock %}

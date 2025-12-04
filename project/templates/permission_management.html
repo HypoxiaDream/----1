@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}舆情分析系统 - 权限管理{% endblock %}
+{% block breadcrumb %}
+    <span class="layui-breadcrumb-sep">/</span>
+    <span>权限管理</span>
+{% endblock %}
+{% block content %}
+    <!-- 权限管理页面内容 -->
+    <div class="layui-container">
+        <div class="layui-row layui-col-space15">
+            <!-- 页面标题 -->
+            <div class="layui-col-lg12">
+                <h2 class="layui-text-center layui-mt-4 layui-mb-4">权限管理</h2>
+            </div>
+        </div>
+        
+        <div class="layui-row layui-col-space15">
+            <!-- 权限管理操作按钮 -->
+            <div class="layui-col-lg12">
+                <div class="layui-card">
+                    <div class="layui-card-header">
+                        <span>权限列表</span>
+                        <div class="layui-btn-group layui-float-right">
+                            <button class="layui-btn layui-btn-sm">
+                                <i class="layui-icon layui-icon-refresh"></i> 刷新
+                            </button>
+                            <button class="layui-btn layui-btn-sm layui-btn-normal">
+                                <i class="layui-icon layui-icon-add-circle"></i> 添加权限
+                            </button>
+                        </div>
+                    </div>
+                    <div class="layui-card-body">
+                        <table class="layui-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>权限名称</th>
+                                    <th>权限标识</th>
+                                    <th>描述</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 这里将通过JavaScript动态加载数据 -->
+                                <tr>
+                                    <td colspan="6" class="layui-text-center">暂无数据</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block script %}
+<script>
+    layui.use(['table', 'layer'], function(){
+        var table = layui.table;
+        var layer = layui.layer;
+        
+        // 这里可以添加AJAX请求来加载数据
+        console.log('权限管理页面已加载');
+    });
+</script>
+{% endblock %}

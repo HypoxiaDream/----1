@@ -78,6 +78,62 @@ class SystemSetting(BaseModel):
     def __repr__(self):
         return f'<SystemSetting {self.key}>'
 
+# 采集数据模型
+class CrawledItem(BaseModel):
+    __tablename__ = 'crawled_items'
+    title = db.Column(db.String(255), nullable=False)
+    summary = db.Column(db.Text)
+    cover = db.Column(db.String(255))
+    url = db.Column(db.String(255), nullable=False)
+    source = db.Column(db.String(100))
+    crawl_date = db.Column(db.DateTime, default=db.func.current_timestamp())
+    is_deep_crawled = db.Column(db.Boolean, default=False)
+    is_saved = db.Column(db.Boolean, default=False)
+    
+    # 关系
+    deep_crawl = db.relationship('DeepCrawledItem', backref='crawled_item', uselist=False, cascade='all, delete-orphan')
+    
+    def __repr__(self):
+        return f'<CrawledItem {self.title}>'
+
+# 深度采集数据模型
+class DeepCrawledItem(BaseModel):
+    __tablename__ = 'deep_crawled_items'
+    crawled_item_id = db.Column(db.Integer, db.ForeignKey('crawled_items.id'), nullable=False)
+    content = db.Column(db.Text)
+    author = db.Column(db.String(100))
+    publish_date = db.Column(db.DateTime)
+    tags = db.Column(db.JSON)  # 存储标签列表
+    images = db.Column(db.JSON)  # 存储图片列表
+    
+    def __repr__(self):
+        return f'<DeepCrawledItem {self.crawled_item_id}>'
+
+# 保存的最终数据模型 - 用于存储用户选择的完整数据
+class SavedDataItem(BaseModel):
+    __tablename__ = 'saved_data_items'
+    # 基本采集信息
+    original_id = db.Column(db.Integer, db.ForeignKey('crawled_items.id'), nullable=False, comment='原始采集项ID')
+    title = db.Column(db.String(255), nullable=False, comment='标题')
+    summary = db.Column(db.Text, comment='摘要')
+    cover = db.Column(db.String(255), comment='封面图片')
+    url = db.Column(db.String(255), nullable=False, comment='原始URL')
+    source = db.Column(db.String(100), comment='来源')
+    
+    # 深度采集信息
+    has_deep_data = db.Column(db.Boolean, default=False, comment='是否有深度数据')
+    content = db.Column(db.Text, comment='深度采集内容')
+    author = db.Column(db.String(100), comment='作者')
+    publish_date = db.Column(db.DateTime, comment='发布日期')
+    tags = db.Column(db.JSON, comment='标签列表')
+    images = db.Column(db.JSON, comment='图片列表')
+    
+    # 关联
+    crawled_item = db.relationship('CrawledItem', backref='saved_items', uselist=False)
+    
+    def __repr__(self):
+        return f'<SavedDataItem {self.title}>'
+
 # 加载用户的回调函数，用于Flask-Login
 from app import login_manager
 

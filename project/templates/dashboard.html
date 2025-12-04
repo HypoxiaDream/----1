@@ -65,13 +65,15 @@
 {% endblock %}
 
 {% block script %}
+<!-- 从CDN引入echarts.js -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <script>
     // 初始化layui组件
-    layui.use(['element', 'layer', 'table', 'echarts'], function() {
+    layui.use(['element', 'layer', 'table'], function() {
         var element = layui.element;
         var layer = layui.layer;
         var table = layui.table;
-        var echarts = layui.echarts;
+        var echarts = window.echarts;
         
         // 初始化趋势图
         var trendChart = echarts.init(document.getElementById('trendChart'));

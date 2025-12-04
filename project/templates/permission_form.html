@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}舆情分析系统 - 权限管理{% endblock %}
+{% block breadcrumb %}
+    <span class="layui-breadcrumb-sep">/</span>
+    <span>权限管理</span>
+    <span class="layui-breadcrumb-sep">/</span>
+    <span>{{ '添加权限' if not permission else '编辑权限' }}</span>
+{% endblock %}
+{% block content %}
+    <!-- 权限管理表单内容 -->
+    <div class="layui-container">
+        <div class="layui-row layui-col-space15">
+            <!-- 页面标题 -->
+            <div class="layui-col-lg12">
+                <h2 class="layui-text-center layui-mt-4 layui-mb-4">{% if not permission %}添加权限{% else %}编辑权限{% endif %}</h2>
+            </div>
+        </div>
+        
+        <div class="layui-row layui-col-space15">
+            <div class="layui-col-lg12">
+                <div class="layui-card">
+                    <div class="layui-card-body">
+                        <form class="layui-form layui-form-pane" action="" method="post">
+                            <div class="layui-form-item">
+                                <label class="layui-form-label">权限名称</label>
+                                <div class="layui-input-block">
+                                    <input type="text" name="name" required lay-verify="required" placeholder="请输入权限名称" autocomplete="off" class="layui-input" value="{{ permission.name if permission else '' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="layui-form-item">
+                                <label class="layui-form-label">权限标识</label>
+                                <div class="layui-input-block">
+                                    <input type="text" name="code" required lay-verify="required" placeholder="请输入权限标识，如 view_dashboard" autocomplete="off" class="layui-input" value="{{ permission.code if permission else '' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="layui-form-item">
+                                <label class="layui-form-label">权限描述</label>
+                                <div class="layui-input-block">
+                                    <textarea name="description" placeholder="请输入权限描述" class="layui-textarea">{{ permission.description if permission else '' }}</textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="layui-form-item layui-form-text">
+                                <div class="layui-input-block">
+                                    <button class="layui-btn" lay-submit lay-filter="savePermission">保存</button>
+                                    <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                                    <a href="{{ url_for('admin.permission_management') }}" class="layui-btn layui-btn-danger">取消</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block script %}
+<script>
+    layui.use(['form', 'layer'], function(){
+        var form = layui.form;
+        var layer = layui.layer;
+        
+        // 表单提交
+        form.on('submit(savePermission)', function(data){
+            // 这里可以添加表单验证逻辑
+            return true;
+        });
+    });
+</script>
+{% endblock %}

@@ -67,9 +67,7 @@
                                     {% for item in results %}
                                     <tr>
                                         <td>
-                                        {% if item.cover %}
-                                        <img src="{{ item.cover }}" style="width: 80px; height: 60px; margin-right: 10px; float: left;">
-                                        {% endif %}
+                                        <img src="{% if item.cover %}{{ item.cover }}{% endif %}" onload="if(this.src && this.src.length > 0) {this.style.display = 'inline';} else {this.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNNTAgMTBMMTAwIDUwVjkwSDBWNTBMMCA1MEw1MCAxMHoiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgNzBMMTAwIDUwVjkwSDIwVjcweiIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==';}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNNTAgMTBMMTAwIDUwVjkwSDBWNTBMMCA1MEw1MCAxMHoiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgNzBMMTAwIDUwVjkwSDIwVjcweiIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==';" style="width: 80px; height: 60px; margin-right: 10px; float: left;{% if not item.cover %} display: none;{% endif %}">
                                         <a href="{{ item.url }}" target="_blank" style="word-break: break-all;">{{ item.title }}</a>
                                     </td>
                                     <td>{{ item.summary }}</td>

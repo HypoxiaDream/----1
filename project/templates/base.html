@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}政企智能舆情分析报告生成智能体应用系统{% endblock %}</title>
+    <!-- 引入jQuery -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
     <!-- 引入layui -->
     <link rel="stylesheet" href="{{ url_for('static', filename='layui-v2.13.2/layui-v2.13.2/layui/css/layui.css') }}">
     <script src="{{ url_for('static', filename='layui-v2.13.2/layui-v2.13.2/layui/layui.js') }}"></script>
@@ -113,6 +115,11 @@
                     <!-- 数据抓取 -->
                     <li class="layui-nav-item">
                         <a href="{{ url_for('main.crawl_data') }}"><i class="layui-icon layui-icon-search"></i> 数据抓取</a>
+                    </li>
+                    
+                    <!-- 数据管理 -->
+                    <li class="layui-nav-item">
+                        <a href="{{ url_for('main.data_collection') }}"><i class="layui-icon layui-icon-folder"></i> 数据管理</a>
                     </li>
                     
                     <!-- 后台管理（仅管理员可见） -->
