@@ -22,6 +22,48 @@ class BaiduNewsCrawler:
         # 百度新闻搜索接口URL模板
         self.base_url = 'https://www.baidu.com/s?rtt=1&bsst=1&cl=2&tn=news&rsv_dl=ns_pc&word={keyword}'
     
+    def is_valid_news(self, news_item):
+        """
+        检查新闻数据是否有效，过滤脏数据
+        
+        Args:
+            news_item (dict): 新闻数据字典
+            
+        Returns:
+            bool: True表示有效数据，False表示脏数据
+        """
+        # 定义脏数据关键词列表
+        dirty_keywords = ['未知', '无标题', 'null', 'None']
+        
+        # 检查标题
+        if not news_item.get('title'):
+            return False
+        
+        title = news_item['title'].strip()
+        if not title:
+            return False
+        
+        # 检查标题是否包含脏数据关键词
+        for keyword in dirty_keywords:
+            if keyword in title:
+                return False
+        
+        # 检查来源
+        source = news_item.get('source', '').strip()
+        if source and source in dirty_keywords:
+            return False
+        
+        # 检查概要
+        summary = news_item.get('summary', '').strip()
+        if summary and any(keyword in summary for keyword in dirty_keywords):
+            return False
+        
+        # 检查URL
+        if not news_item.get('url'):
+            return False
+        
+        return True
+    
     def crawl(self, keyword):
         """
         根据关键字抓取百度新闻数据
@@ -82,15 +124,20 @@ class BaiduNewsCrawler:
                     image_element = item.select_one('.c-span3 img')
                     cover = image_element['src'] if image_element and 'src' in image_element.attrs else ''
                     
-                    # 如果找到所有必要信息，则添加到结果列表
-                    if title and original_url:
-                        news_data.append({
-                            'title': title,
-                            'summary': summary,
-                            'cover': cover,
-                            'url': original_url,
-                            'source': source
-                        })
+                    # 构建新闻数据字典
+                    news_item = {
+                        'title': title,
+                        'summary': summary,
+                        'cover': cover,
+                        'url': original_url,
+                        'source': source
+                    }
+                    
+                    # 检查是否为有效数据（过滤脏数据）
+                    if self.is_valid_news(news_item):
+                        news_data.append(news_item)
+                    else:
+                        print(f"过滤脏数据：{title}")
                 except Exception as e:
                     print(f"解析新闻项时出错：{e}")
                     continue
